@@ -10,7 +10,9 @@ describe("device looks setting", () => {
 	});
 
 	test("keeps picks for wired devices", () => {
-		expect(parseDeviceLooks('{"Wired earphones":"earbuds-jack","USB audio":"headphones-wired"}')).toEqual({
+		expect(
+			parseDeviceLooks('{"Wired earphones":"earbuds-jack","USB audio":"headphones-wired"}')
+		).toEqual({
 			"Wired earphones": "earbuds-jack",
 			"USB audio": "headphones-wired"
 		});

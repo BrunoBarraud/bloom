@@ -24,9 +24,7 @@ export function AgentLogo({ agent }: { agent: Agent }) {
 	return (
 		<span className={`agent-logo agent-${agent}`} aria-hidden="true">
 			<img className="agent-logo-dark" src={logo.dark} alt="" draggable={false} />
-			{logo.light && (
-				<img className="agent-logo-light" src={logo.light} alt="" draggable={false} />
-			)}
+			{logo.light && <img className="agent-logo-light" src={logo.light} alt="" draggable={false} />}
 		</span>
 	);
 }
@@ -62,7 +60,8 @@ export function AgentAlert({
 		const status = container.querySelector<HTMLElement>(".agent-activity-status");
 		const elapsed = container.querySelector<HTMLElement>(".agent-elapsed");
 		if (!status || !elapsed) return;
-		const measure = () => onWidthChange(agentActivityWidth(status.scrollWidth, elapsed.offsetWidth));
+		const measure = () =>
+			onWidthChange(agentActivityWidth(status.scrollWidth, elapsed.offsetWidth));
 		const observer = new ResizeObserver(measure);
 		observer.observe(status);
 		observer.observe(elapsed);
@@ -73,9 +72,15 @@ export function AgentAlert({
 	const [fallbackStart] = useState(Date.now);
 	const working = alert.kind === "working";
 	const label = working
-		? t(`agentActivity.${alert.activity === "checking" ? "working" : (alert.activity ?? "thinking")}`)
+		? t(
+				`agentActivity.${alert.activity === "checking" ? "working" : (alert.activity ?? "thinking")}`
+			)
 		: t(`agentActivity.${alert.kind}`);
-	const description = t("agentActivity.description", { agent: AGENT_NAMES[alert.agent], project: alert.project, status: label });
+	const description = t("agentActivity.description", {
+		agent: AGENT_NAMES[alert.agent],
+		project: alert.project,
+		status: label
+	});
 	return (
 		<motion.div
 			ref={containerRef}

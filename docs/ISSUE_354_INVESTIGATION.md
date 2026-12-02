@@ -39,11 +39,11 @@ CSS, supplies nine running apps, then adds four more through the same
 `windows-changed` event path used by Bloom. Tauri is mocked to record the
 rectangles sent by the frontend; no native taskbar settings are changed.
 
-| Scenario | Visible dock width after additions | Recorded hit width before fix | After fix |
-| --- | --- | --- | --- |
-| 1280 CSS px viewport, DPR 1, Bloom scale 1 | 693 | approximately 502 | 693 |
-| 3413 CSS px viewport, DPR 1.5, Bloom scale 1 | 693 | approximately 505 | 693 |
-| 3413 CSS px viewport, DPR 1.5, Bloom scale 1.5 | 1039.5 | approximately 757 | 1040 |
+| Scenario                                       | Visible dock width after additions | Recorded hit width before fix | After fix |
+| ---------------------------------------------- | ---------------------------------- | ----------------------------- | --------- |
+| 1280 CSS px viewport, DPR 1, Bloom scale 1     | 693                                | approximately 502             | 693       |
+| 3413 CSS px viewport, DPR 1.5, Bloom scale 1   | 693                                | approximately 505             | 693       |
+| 3413 CSS px viewport, DPR 1.5, Bloom scale 1.5 | 1039.5                             | approximately 757             | 1040      |
 
 The 3413/DPR-1.5 case approximates the reporter's 5120 px / 150% display.
 The reporter's attached settings do not specify `bloom-scale`, so scale 1 is

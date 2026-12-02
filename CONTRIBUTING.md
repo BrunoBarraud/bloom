@@ -44,14 +44,14 @@ bun run tauri dev
 
 Do not run a separate Vite dev server alongside Tauri.
 
-| Command | Purpose |
-| --- | --- |
-| `bun run build` | Frontend typecheck and production build |
-| `cargo check --locked` in `src-tauri` | Rust compile check |
-| `cargo clippy --locked --all-targets` in `src-tauri` | Rust diagnostics |
-| `cargo test --locked` in `src-tauri` | Rust unit tests (not run by CI) |
-| `bun run tauri build` | Build the app |
-| `bun run format` | Format frontend and Rust |
+| Command                                              | Purpose                                 |
+| ---------------------------------------------------- | --------------------------------------- |
+| `bun run build`                                      | Frontend typecheck and production build |
+| `cargo check --locked` in `src-tauri`                | Rust compile check                      |
+| `cargo clippy --locked --all-targets` in `src-tauri` | Rust diagnostics                        |
+| `cargo test --locked` in `src-tauri`                 | Rust unit tests (not run by CI)         |
+| `bun run tauri build`                                | Build the app                           |
+| `bun run format`                                     | Format frontend and Rust                |
 
 ## Translations
 

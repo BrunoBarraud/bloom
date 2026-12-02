@@ -53,7 +53,9 @@ export function useSettings() {
 		return !saveFailed.current;
 	}, []);
 	const [autostart, setAutostart] = useState(false);
-	const [agentAlertsEnabled, setAgentAlertsEnabled] = useState(() => localStorage.getItem("bloom-agent-alerts-enabled") !== "false");
+	const [agentAlertsEnabled, setAgentAlertsEnabled] = useState(
+		() => localStorage.getItem("bloom-agent-alerts-enabled") !== "false"
+	);
 	useEffect(() => {
 		const unlisten = listen<boolean>("autostart-changed", ({ payload }) => setAutostart(payload));
 		return () => {
@@ -1063,7 +1065,9 @@ export function useSettings() {
 
 	return {
 		agentAlertsEnabled,
-		toggleAgentAlerts: () => { void saveSetting("bloom-agent-alerts-enabled", String(!agentAlertsEnabled)); },
+		toggleAgentAlerts: () => {
+			void saveSetting("bloom-agent-alerts-enabled", String(!agentAlertsEnabled));
+		},
 		isLoaded,
 		flushPendingSaves,
 		saveError,

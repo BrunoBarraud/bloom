@@ -493,7 +493,11 @@ const Dock = memo(function Dock() {
 					// The backend keeps the pins' order; anything else means they
 					// changed meanwhile, and the refresh is stale.
 					if (refreshed.length !== prev.length) return prev;
-					const next = prev.map((a, i) => ({ ...a, name: refreshed[i].name, path: refreshed[i].path }));
+					const next = prev.map((a, i) => ({
+						...a,
+						name: refreshed[i].name,
+						path: refreshed[i].path
+					}));
 					if (!next.some((a, i) => a.name !== prev[i].name || a.path !== prev[i].path)) return prev;
 					next.forEach((a, i) => {
 						if (a.path !== prev[i].path) fetchIcon(a.path, a.name);
@@ -1530,11 +1534,7 @@ const Dock = memo(function Dock() {
 											className="dock-icon"
 											variants={iconVariants}
 											animate={
-												pressedApp === "search"
-													? "tap"
-													: hoveredApp === "search"
-														? "hover"
-														: "idle"
+												pressedApp === "search" ? "tap" : hoveredApp === "search" ? "hover" : "idle"
 											}
 											onPointerDown={() => setPressedApp("search")}
 											onPointerUp={() => setPressedApp(null)}
@@ -1672,7 +1672,10 @@ const Dock = memo(function Dock() {
 																		<div
 																			key={prev.hwnd}
 																			className="preview-item"
-																			onClick={(e) => { e.stopPropagation(); invoke("focus_window", { hwnd: prev.hwnd }); }}
+																			onClick={(e) => {
+																				e.stopPropagation();
+																				invoke("focus_window", { hwnd: prev.hwnd });
+																			}}
 																		>
 																			<img
 																				src={prev.image}
@@ -1849,7 +1852,10 @@ const Dock = memo(function Dock() {
 																<div
 																	key={prev.hwnd}
 																	className="preview-item"
-																	onClick={(e) => { e.stopPropagation(); invoke("focus_window", { hwnd: prev.hwnd }); }}
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		invoke("focus_window", { hwnd: prev.hwnd });
+																	}}
 																>
 																	<img
 																		src={prev.image}

@@ -90,7 +90,9 @@ test("OpenCode 2 maps server events and filters child sessions and other locatio
 	const directory = join(dir, "project");
 	const payloads: Record<string, string>[] = [];
 	let finish!: () => void;
-	const delivered = new Promise<void>((resolve) => { finish = resolve; });
+	const delivered = new Promise<void>((resolve) => {
+		finish = resolve;
+	});
 	const server = Bun.serve({
 		hostname: "127.0.0.1",
 		port: 0,
@@ -104,7 +106,10 @@ test("OpenCode 2 maps server events and filters child sessions and other locatio
 	try {
 		const bridge = join(dir, "bridge.json");
 		await writeFile(bridge, JSON.stringify({ port: server.port, token: "test-token" }));
-		const source = await readFile(new URL("../integrations/opencode-bloom-v2.js", import.meta.url), "utf8");
+		const source = await readFile(
+			new URL("../integrations/opencode-bloom-v2.js", import.meta.url),
+			"utf8"
+		);
 		const pluginFile = join(dir, "plugin.mjs");
 		await writeFile(pluginFile, source.replace('"__BLOOM_BRIDGE_FILE__"', JSON.stringify(bridge)));
 		const { default: plugin } = await import(pathToFileURL(pluginFile).href);
@@ -123,21 +128,45 @@ test("OpenCode 2 maps server events and filters child sessions and other locatio
 						location: { directory: join(dir, "other") },
 						data: { sessionID: "other" }
 					};
-					yield { type: "session.execution.started", data: { sessionID: "root", prompt: "private" } };
+					yield {
+						type: "session.execution.started",
+						data: { sessionID: "root", prompt: "private" }
+					};
 					yield { type: "session.tool.input.started", data: { sessionID: "root", name: "edit" } };
 					yield { type: "form.created", data: { form: { sessionID: "root" } } };
 					yield { type: "form.replied", data: { sessionID: "root" } };
-					yield { type: "session.execution.succeeded", data: { sessionID: "root", output: "private" } };
+					yield {
+						type: "session.execution.succeeded",
+						data: { sessionID: "root", output: "private" }
+					};
 				}
 			}
 		});
 		try {
 			await delivered;
 			expect(payloads).toEqual([
-				{ agent: "opencode", session: "root", project: "project", kind: "working", activity: "thinking" },
-				{ agent: "opencode", session: "root", project: "project", kind: "working", activity: "editing" },
+				{
+					agent: "opencode",
+					session: "root",
+					project: "project",
+					kind: "working",
+					activity: "thinking"
+				},
+				{
+					agent: "opencode",
+					session: "root",
+					project: "project",
+					kind: "working",
+					activity: "editing"
+				},
 				{ agent: "opencode", session: "root", project: "project", kind: "attention" },
-				{ agent: "opencode", session: "root", project: "project", kind: "working", activity: "thinking" },
+				{
+					agent: "opencode",
+					session: "root",
+					project: "project",
+					kind: "working",
+					activity: "thinking"
+				},
 				{ agent: "opencode", session: "root", project: "project", kind: "ready" }
 			]);
 		} finally {

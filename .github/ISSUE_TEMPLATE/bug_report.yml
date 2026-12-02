@@ -68,4 +68,3 @@ body:
       description: Drag and drop files here. Visual bugs are much easier to fix with a recording.
     validations:
       required: false
-

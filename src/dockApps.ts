@@ -61,10 +61,12 @@ export function matchesPackagedExecutable(
 }
 
 /** A browser-installed web app's shell id, such as Chrome._crx_<app id>. */
-export const isWebAppId = (path: string) => !/[\\/]/.test(path) && path.toLowerCase().includes("_crx_");
+export const isWebAppId = (path: string) =>
+	!/[\\/]/.test(path) && path.toLowerCase().includes("_crx_");
 
 const BROWSER_HOSTS = ["chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe"];
-const isBrowserProcess = (path: string) => BROWSER_HOSTS.some((host) => path.toLowerCase().endsWith(host));
+const isBrowserProcess = (path: string) =>
+	BROWSER_HOSTS.some((host) => path.toLowerCase().endsWith(host));
 
 /**
  * What to pin for a dock item. A web app's window runs as its browser

@@ -42,9 +42,8 @@ export default {
 			})) {
 				try {
 					const transition = events[event.type];
-					const session = event.type === "form.created"
-						? event.data?.form?.sessionID
-						: event.data?.sessionID;
+					const session =
+						event.type === "form.created" ? event.data?.form?.sessionID : event.data?.sessionID;
 					if (!transition || !session) continue;
 					const eventDirectory = event.location?.directory;
 					if (eventDirectory && normalize(eventDirectory).toLowerCase() !== locationKey) continue;
@@ -56,20 +55,25 @@ export default {
 						const info = result.data ?? result;
 						if (!info || info.parentID) continue;
 						const sessionDirectory = info.location?.directory;
-						if (sessionDirectory && normalize(sessionDirectory).toLowerCase() !== locationKey) continue;
+						if (sessionDirectory && normalize(sessionDirectory).toLowerCase() !== locationKey)
+							continue;
 					}
 
 					const [kind, defaultActivity] = transition;
-					const activity = event.type === "session.tool.input.started"
-						? activityForTool(event.data.name)
-						: defaultActivity;
+					const activity =
+						event.type === "session.tool.input.started"
+							? activityForTool(event.data.name)
+							: defaultActivity;
 					if (kind === "working" || kind === "attention") active.add(session);
 					else active.delete(session);
 
 					const bridge = JSON.parse(await readFile(bridgeFile, "utf8"));
 					await fetch(`http://127.0.0.1:${bridge.port}/agent-alert`, {
 						method: "POST",
-						headers: { "Content-Type": "application/json", Authorization: `Bearer ${bridge.token}` },
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${bridge.token}`
+						},
 						body: JSON.stringify({
 							agent: "opencode",
 							session,

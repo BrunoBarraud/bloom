@@ -181,7 +181,12 @@ describe("packaged executable identity", () => {
 });
 
 describe("web apps", () => {
-	const app = (name: string, path: string): AppInfo => ({ name, path, icon: null, is_running: false });
+	const app = (name: string, path: string): AppInfo => ({
+		name,
+		path,
+		icon: null,
+		is_running: false
+	});
 	const chrome = String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`;
 	const installed = [
 		app("Google Chrome", "Chrome"),
@@ -190,7 +195,12 @@ describe("web apps", () => {
 	];
 
 	test("pins a running web app as the web app, not its browser", () => {
-		const window = { ...app("Netflix", chrome), is_running: true, executable: "chrome.exe", hwnd: 7 };
+		const window = {
+			...app("Netflix", chrome),
+			is_running: true,
+			executable: "chrome.exe",
+			hwnd: 7
+		};
 		expect(pinnableApp(window, installed).path).toBe("Chrome._crx_eppojlglocmnohnlnionkobfln");
 		// The browser's own window, and a web app that isn't installed, pin as they are.
 		expect(pinnableApp(app("Google Chrome", chrome), installed).path).toBe(chrome);
@@ -232,12 +242,25 @@ describe("matching pins to running windows by their program", () => {
 
 	test("a browser window only counts with the pin's own name", () => {
 		expect(canMatchByProgram(app("Google Chrome", chrome, "chrome.exe"), youtube)).toBe(false);
-		expect(canMatchByProgram(app("Google Chrome", chrome, "chrome.exe"), app("Google Chrome", chrome, "chrome.exe"))).toBe(true);
+		expect(
+			canMatchByProgram(
+				app("Google Chrome", chrome, "chrome.exe"),
+				app("Google Chrome", chrome, "chrome.exe")
+			)
+		).toBe(true);
 	});
 
 	test("other programs still match by executable", () => {
-		const discord = app("Discord", String.raw`C:\Users\x\AppData\Local\Discord\app-1.0.9262\Discord.exe`, "Discord.exe");
-		const window = app("Discord - #general", String.raw`C:\Users\x\AppData\Local\Discord\app-1.0.9264\Discord.exe`, "Discord.exe");
+		const discord = app(
+			"Discord",
+			String.raw`C:\Users\x\AppData\Local\Discord\app-1.0.9262\Discord.exe`,
+			"Discord.exe"
+		);
+		const window = app(
+			"Discord - #general",
+			String.raw`C:\Users\x\AppData\Local\Discord\app-1.0.9264\Discord.exe`,
+			"Discord.exe"
+		);
 		expect(canMatchByProgram(discord, window)).toBe(true);
 	});
 });

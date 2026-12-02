@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { deviceArtFor } from "../src/devices/deviceArtFor";
 
-const audio = (name: string, form: string | null = null) => deviceArtFor({ kind: "audio", form, name });
+const audio = (name: string, form: string | null = null) =>
+	deviceArtFor({ kind: "audio", form, name });
 
 describe("device art for a connected device", () => {
 	test("tells stem buds apart by name", () => {

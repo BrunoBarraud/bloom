@@ -39,13 +39,13 @@ A few phrases are useful; you do not have to list every message or finish a lang
 
 This route is useful for larger batches if you are comfortable editing JSON. **Contributors without write access use a fork.** A fork is your own copy of Bloom's repository on GitHub, under your account. A clone is a downloaded copy on your computer; you do not need a clone for browser editing.
 
-| Language | File to edit |
-| --- | --- |
-| French | [`fr.json`](src/i18n/locales/fr.json) |
-| Spanish | [`es.json`](src/i18n/locales/es.json) |
+| Language             | File to edit                                |
+| -------------------- | ------------------------------------------- |
+| French               | [`fr.json`](src/i18n/locales/fr.json)       |
+| Spanish              | [`es.json`](src/i18n/locales/es.json)       |
 | Brazilian Portuguese | [`pt-BR.json`](src/i18n/locales/pt-BR.json) |
-| European Portuguese | [`pt-PT.json`](src/i18n/locales/pt-PT.json) |
-| Russian | [`ru.json`](src/i18n/locales/ru.json) |
+| European Portuguese  | [`pt-PT.json`](src/i18n/locales/pt-PT.json) |
+| Russian              | [`ru.json`](src/i18n/locales/ru.json)       |
 
 If your language is missing, open a translation issue first. A maintainer can create and register its file so you only need to translate text.
 
@@ -62,12 +62,12 @@ For example, this is a complete, valid partial French file:
 
 ```json
 {
-  "common": {
-    "cancel": "Annuler"
-  },
-  "settings": {
-    "title": "Paramètres"
-  }
+	"common": {
+		"cancel": "Annuler"
+	},
+	"settings": {
+		"title": "Paramètres"
+	}
 }
 ```
 

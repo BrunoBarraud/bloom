@@ -3,9 +3,13 @@ import { waitForPendingSaves } from "../src/settings/pendingSaves";
 
 test("closing waits for a delayed save", async () => {
 	let finish!: () => void;
-	const pending = new Promise<void>((resolve) => { finish = resolve; });
+	const pending = new Promise<void>((resolve) => {
+		finish = resolve;
+	});
 	let closed = false;
-	const closing = waitForPendingSaves(() => pending).then(() => { closed = true; });
+	const closing = waitForPendingSaves(() => pending).then(() => {
+		closed = true;
+	});
 	await Promise.resolve();
 	expect(closed).toBe(false);
 	finish();
@@ -15,13 +19,17 @@ test("closing waits for a delayed save", async () => {
 
 test("closing includes follow-up writes queued after an earlier save", async () => {
 	let finish!: () => void;
-	const first = new Promise<void>((resolve) => { finish = resolve; });
+	const first = new Promise<void>((resolve) => {
+		finish = resolve;
+	});
 	let pending = first;
 	const writes: number[] = [];
 	void first.then(() => {
 		pending = Promise.resolve().then(() => {
 			writes.push(1);
-			pending = Promise.resolve().then(() => { writes.push(2); });
+			pending = Promise.resolve().then(() => {
+				writes.push(2);
+			});
 		});
 	});
 	const closing = waitForPendingSaves(() => pending);

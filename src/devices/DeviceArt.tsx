@@ -10,7 +10,13 @@ import "./devices.css";
  */
 export function DeviceArtDefs() {
 	return (
-		<svg width="0" height="0" className="device-art" style={{ position: "absolute" }} aria-hidden="true">
+		<svg
+			width="0"
+			height="0"
+			className="device-art"
+			style={{ position: "absolute" }}
+			aria-hidden="true"
+		>
 			<defs dangerouslySetInnerHTML={{ __html: DEVICE_ART_DEFS }} />
 		</svg>
 	);

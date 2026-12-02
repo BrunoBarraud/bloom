@@ -5,7 +5,14 @@ export interface WidgetConfig {
 	right: string[];
 }
 
-export type SettingsTab = "general" | "appearance" | "notch" | "dock" | "overlays" | "integrations" | "about";
+export type SettingsTab =
+	| "general"
+	| "appearance"
+	| "notch"
+	| "dock"
+	| "overlays"
+	| "integrations"
+	| "about";
 
 export interface SettingRowProps {
 	previewId?: string;

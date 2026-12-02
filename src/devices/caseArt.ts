@@ -33,10 +33,33 @@ export type CaseKind = "stem" | "round";
 
 const CASES: Record<CaseKind, CaseShape> = {
 	// After the AirPods Pro: wide, with a lid a third tall.
-	stem: { W: 62, D: 22, H: 44, seam: 29, r: 10.6, foot: 13, top: 11, buds: "stem", budX: 16, inner: "light" },
+	stem: {
+		W: 62,
+		D: 22,
+		H: 44,
+		seam: 29,
+		r: 10.6,
+		foot: 13,
+		top: 11,
+		buds: "stem",
+		budX: 16,
+		inner: "light"
+	},
 	// After the Galaxy Buds2: a near-square footprint, low, very round, with
 	// the inside in a contrasting dark tone.
-	round: { W: 54, D: 46, H: 30, seam: 19, r: 19, foot: 10, top: 9, buds: "round", budX: 11.5, inner: "dark", dy: 9 }
+	round: {
+		W: 54,
+		D: 46,
+		H: 30,
+		seam: 19,
+		r: 19,
+		foot: 10,
+		top: 9,
+		buds: "round",
+		budX: 11.5,
+		inner: "dark",
+		dy: 9
+	}
 };
 
 const PITCH = (26 * Math.PI) / 180;
@@ -81,7 +104,11 @@ function hinge(c: CaseShape, [x, y, z]: Vec3, a: number): Vec3 {
 	const hy = c.D / 2 - 1.5;
 	const ry = y - hy;
 	const rz = z - c.seam;
-	return [x, hy + ry * Math.cos(a) - rz * Math.sin(a), c.seam + ry * Math.sin(a) + rz * Math.cos(a)];
+	return [
+		x,
+		hy + ry * Math.cos(a) - rz * Math.sin(a),
+		c.seam + ry * Math.sin(a) + rz * Math.cos(a)
+	];
 }
 
 function project(c: CaseShape, [x, y, z]: Vec3): Vec2 {
@@ -92,21 +119,25 @@ function project(c: CaseShape, [x, y, z]: Vec3): Vec2 {
 
 function hull(points: Vec2[]): Vec2[] {
 	const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-	const cross = (o: Vec2, a: Vec2, b: Vec2) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+	const cross = (o: Vec2, a: Vec2, b: Vec2) =>
+		(a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 	const lower: Vec2[] = [];
 	const upper: Vec2[] = [];
 	for (const q of p) {
-		while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+		while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0)
+			lower.pop();
 		lower.push(q);
 	}
 	for (const q of p.reverse()) {
-		while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+		while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0)
+			upper.pop();
 		upper.push(q);
 	}
 	return lower.slice(0, -1).concat(upper.slice(0, -1));
 }
 
-const path = (pts: Vec2[]) => "M" + pts.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + "Z";
+const path = (pts: Vec2[]) =>
+	"M" + pts.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + "Z";
 
 function el(tag: string, attrs: Record<string, string | number>, parent: Element): SVGElement {
 	const e = document.createElementNS(NS, tag);
@@ -138,23 +169,74 @@ function drawBud(c: CaseShape, g: Element, side: 1 | -1, x: number, settle: numb
 		el("ellipse", { cx: -4, cy: 0.5, rx: 12, ry: 1.8, fill: "#000", opacity: 0.1 }, b);
 		el("ellipse", { cx: -8.4, cy: -3.4, rx: 3.2, ry: 3.8, fill: "url(#da-g-body)" }, b);
 		el("ellipse", { cx: -10.8, cy: -3, rx: 5.6, ry: 5.2, fill: "url(#da-g-silicone)" }, b);
-		el("ellipse", { cx: -10.8, cy: -3, rx: 5.6, ry: 5.2, fill: "url(#da-g-side)", opacity: 0.6 }, b);
-		el("path", { d: "M-14.6 -5.4 a5 4.4 0 0 1 6.2 -2", fill: "none", stroke: "#fff", "stroke-opacity": 0.8, "stroke-width": 0.8, "stroke-linecap": "round" }, b);
+		el(
+			"ellipse",
+			{ cx: -10.8, cy: -3, rx: 5.6, ry: 5.2, fill: "url(#da-g-side)", opacity: 0.6 },
+			b
+		);
+		el(
+			"path",
+			{
+				d: "M-14.6 -5.4 a5 4.4 0 0 1 6.2 -2",
+				fill: "none",
+				stroke: "#fff",
+				"stroke-opacity": 0.8,
+				"stroke-width": 0.8,
+				"stroke-linecap": "round"
+			},
+			b
+		);
 		el("ellipse", { cx: 0, cy: -4, rx: 9, ry: 8.4, fill: "url(#da-g-body)" }, b);
 		el("ellipse", { cx: 0, cy: -4, rx: 9, ry: 8.4, fill: "url(#da-g-side)" }, b);
 		el("ellipse", { cx: -0.6, cy: -9.8, rx: 4.2, ry: 1.5, fill: "var(--hi)", opacity: 0.85 }, b);
 		const vent = el("g", { transform: "rotate(28 3.8 -8.4)" }, b);
 		el("ellipse", { cx: 3.8, cy: -8.4, rx: 3.9, ry: 1.7, fill: "#000", opacity: 0.12 }, vent);
 		el("ellipse", { cx: 3.8, cy: -8.4, rx: 3.3, ry: 1.05, fill: "url(#da-g-mesh)" }, vent);
-		el("path", { d: "M1 -7.6 Q3.8 -6.9 6.6 -7.6", fill: "none", stroke: "#fff", "stroke-opacity": 0.55, "stroke-width": 0.35, "stroke-linecap": "round" }, vent);
+		el(
+			"path",
+			{
+				d: "M1 -7.6 Q3.8 -6.9 6.6 -7.6",
+				fill: "none",
+				stroke: "#fff",
+				"stroke-opacity": 0.55,
+				"stroke-width": 0.35,
+				"stroke-linecap": "round"
+			},
+			vent
+		);
 	} else {
 		// Round buds (Galaxy Buds) lie face up in their wells: a glossy dome,
 		// tilted slightly towards the front, the tip hidden below.
 		el("ellipse", { cx: 0, cy: 0.4, rx: 10.4, ry: 3, fill: "#000", opacity: 0.25 }, b);
 		el("ellipse", { cx: 0, cy: -3.4, rx: 10, ry: 8.4, fill: "url(#da-g-body)" }, b);
 		el("ellipse", { cx: 0, cy: -3.4, rx: 10, ry: 8.4, fill: "url(#da-g-side)" }, b);
-		el("ellipse", { cx: -2.4, cy: -7.2, rx: 4.2, ry: 2.2, fill: "#fff", opacity: 0.75, transform: "rotate(-14 -2.4 -7.2)" }, b);
-		el("ellipse", { cx: 0.4, cy: -4.4, rx: 7.2, ry: 5.6, fill: "none", stroke: "#000", "stroke-opacity": 0.07, "stroke-width": 0.6 }, b);
+		el(
+			"ellipse",
+			{
+				cx: -2.4,
+				cy: -7.2,
+				rx: 4.2,
+				ry: 2.2,
+				fill: "#fff",
+				opacity: 0.75,
+				transform: "rotate(-14 -2.4 -7.2)"
+			},
+			b
+		);
+		el(
+			"ellipse",
+			{
+				cx: 0.4,
+				cy: -4.4,
+				rx: 7.2,
+				ry: 5.6,
+				fill: "none",
+				stroke: "#000",
+				"stroke-opacity": 0.07,
+				"stroke-width": 0.6
+			},
+			b
+		);
 		el("circle", { cx: 5.6, cy: -1.4, r: 0.6, fill: "var(--dark)", opacity: 0.6 }, b);
 	}
 }
@@ -167,8 +249,22 @@ function drawCase(kind: CaseKind, g: Element, a: number, settle: number, uid: st
 	const budX = c.budX;
 	const inside =
 		c.inner === "light"
-			? { floor: "var(--body)", lid: "var(--body)", pocket: "var(--shade)", pocketOpacity: 0.4, well: "var(--shade)", wellOpacity: 0.5 }
-			: { floor: "#34363c", lid: "#3b3d43", pocket: "#24252a", pocketOpacity: 0.9, well: "#1c1d21", wellOpacity: 0.9 };
+			? {
+					floor: "var(--body)",
+					lid: "var(--body)",
+					pocket: "var(--shade)",
+					pocketOpacity: 0.4,
+					well: "var(--shade)",
+					wellOpacity: 0.5
+				}
+			: {
+					floor: "#34363c",
+					lid: "#3b3d43",
+					pocket: "#24252a",
+					pocketOpacity: 0.9,
+					well: "#1c1d21",
+					wellOpacity: 0.9
+				};
 
 	// The lid's outline from its seam ring and the rounded-in top; its inner
 	// face once it has turned towards the camera.
@@ -187,7 +283,15 @@ function drawCase(kind: CaseKind, g: Element, a: number, settle: number, uid: st
 			const lip = ring(c, c.seam, 2.8).map((p) => P(hinge(c, p, a)));
 			el("path", { d: path(lip), fill: "#000", opacity: 0.06 }, g);
 			for (const s of [-1, 1]) {
-				el("path", { d: disc(c, s * budX, 0, c.seam, c.buds === "stem" ? 12.5 : 11, a), fill: inside.pocket, opacity: inside.pocketOpacity }, g);
+				el(
+					"path",
+					{
+						d: disc(c, s * budX, 0, c.seam, c.buds === "stem" ? 12.5 : 11, a),
+						fill: inside.pocket,
+						opacity: inside.pocketOpacity
+					},
+					g
+				);
 			}
 		} else {
 			const top = ring(c, c.H, c.top + 1).map((p) => P(hinge(c, p, a)));
@@ -206,7 +310,15 @@ function drawCase(kind: CaseKind, g: Element, a: number, settle: number, uid: st
 	el("path", { d: path(ring(c, c.seam, 1.6).map(P)), fill: inside.floor }, g);
 	el("path", { d: path(ring(c, c.seam, 1.6).map(P)), fill: "#000", opacity: 0.08 }, g);
 	for (const s of [-1, 1]) {
-		el("path", { d: disc(c, s * budX, 0, c.seam, c.buds === "stem" ? 8 : 10.5), fill: inside.well, opacity: inside.wellOpacity }, g);
+		el(
+			"path",
+			{
+				d: disc(c, s * budX, 0, c.seam, c.buds === "stem" ? 8 : 10.5),
+				fill: inside.well,
+				opacity: inside.wellOpacity
+			},
+			g
+		);
 	}
 	const [lx, ly] = P([0, -c.D / 2, c.seam * 0.5]);
 	el("circle", { cx: lx, cy: ly, r: 0.9, fill: "var(--dark)" }, g);
@@ -225,7 +337,16 @@ function drawCase(kind: CaseKind, g: Element, a: number, settle: number, uid: st
 			.filter((p) => p[1] < 0)
 			.sort((p, q) => p[0] - q[0])
 			.map(P);
-		el("path", { d: "M" + front.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L"), fill: "none", stroke: "var(--shade)", "stroke-width": 0.6 }, g);
+		el(
+			"path",
+			{
+				d: "M" + front.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L"),
+				fill: "none",
+				stroke: "var(--shade)",
+				"stroke-width": 0.6
+			},
+			g
+		);
 	}
 }
 
@@ -251,7 +372,12 @@ let uids = 0;
  * Returns a function that stops it. Draws the final frame at once when
  * motion is reduced.
  */
-export function animateCase(kind: CaseKind, g: Element, phase: "play" | "leave", reduced = false): () => void {
+export function animateCase(
+	kind: CaseKind,
+	g: Element,
+	phase: "play" | "leave",
+	reduced = false
+): () => void {
 	const uid = String(++uids);
 	if (reduced) {
 		drawCase(kind, g, lidAngle(9, phase), 0, uid);

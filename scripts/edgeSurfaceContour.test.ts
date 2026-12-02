@@ -17,13 +17,29 @@ test("preserves circular pixel radii and resolves a single percentage on both ax
 });
 
 test("clamps elliptical axes independently instead of flattening wide corners", () => {
-	const path = edgeSurfaceContour(226, 52, [[40, 18], [40, 18], [0, 0], [0, 0]], "bottom", true);
+	const path = edgeSurfaceContour(
+		226,
+		52,
+		[
+			[40, 18],
+			[40, 18],
+			[0, 0],
+			[0, 0]
+		],
+		"bottom",
+		true
+	);
 	expect(path).toContain("L 13 34 A 40 18 0 0 0 53 52");
 	expect(path).toContain("L 173 52 A 40 18 0 0 0 213 34");
 });
 
 test("keeps notch and collapsed dock contours rounded with the correct corner pairs", () => {
-	const radii = [[18, 12], [16, 10], [8, 6], [7, 5]] as const;
+	const radii = [
+		[18, 12],
+		[16, 10],
+		[8, 6],
+		[7, 5]
+	] as const;
 	expect(edgeSurfaceContour(226, 52, radii, "top", true)).toContain("A 8 6");
 	const collapsed = edgeSurfaceContour(226, 52, radii, "bottom", false);
 	expect(collapsed).toStartWith("M 13 6 A 8 6");

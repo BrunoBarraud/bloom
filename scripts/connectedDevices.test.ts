@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { groupDevices, urgentLevel, type DeviceEntry } from "../src/devices/connectedDevices";
 
-const entry = (name: string, kind: string, level: number | null, rest: Partial<DeviceEntry> = {}): DeviceEntry => ({
+const entry = (
+	name: string,
+	kind: string,
+	level: number | null,
+	rest: Partial<DeviceEntry> = {}
+): DeviceEntry => ({
 	id: name,
 	name,
 	kind,
@@ -14,7 +19,9 @@ const entry = (name: string, kind: string, level: number | null, rest: Partial<D
 });
 
 const titles = (entries: DeviceEntry[], threshold = 20) =>
-	groupDevices(entries, threshold).map((g) => `${g.title}: ${g.entries.map((e) => e.name).join(", ")}`);
+	groupDevices(entries, threshold).map(
+		(g) => `${g.title}: ${g.entries.map((e) => e.name).join(", ")}`
+	);
 
 describe("Connected devices groups", () => {
 	test("puts low devices first, then groups by type", () => {
@@ -74,7 +81,12 @@ describe("Connected devices groups", () => {
 
 	test("sorts lowest first and unknown levels last", () => {
 		expect(
-			titles([entry("B", "audio", null), entry("C", "audio", 60), entry("A", "audio", 30), entry("D", "audio", 30)])
+			titles([
+				entry("B", "audio", null),
+				entry("C", "audio", 60),
+				entry("A", "audio", 30),
+				entry("D", "audio", 30)
+			])
 		).toEqual(["Audio: A, D, C, B"]);
 	});
 });

@@ -846,7 +846,13 @@ function App() {
 	const [bloomMode, setBloomMode] = useState<BloomMode>("status");
 	const agentAlerts = useAgentAlerts(
 		windowLabel === "main",
-		!isReady || !isVisible || startupAnimating || isOpen || announcementOpen || deviceAlertOnScreen || bloomMode === "shelf"
+		!isReady ||
+			!isVisible ||
+			startupAnimating ||
+			isOpen ||
+			announcementOpen ||
+			deviceAlertOnScreen ||
+			bloomMode === "shelf"
 	);
 	const agentAlert = agentAlerts.active;
 	const [agentActivityFitWidth, setAgentActivityFitWidth] = useState(264);
@@ -956,7 +962,12 @@ function App() {
 		const updateRect = () => {
 			if (bloomRef.current && windowLabel === "main") {
 				// Activity bubbles sit beside the pill and must stay clickable too.
-				const rects = [bloomRef.current, musicBubbleRef.current, shelfBubbleRef.current, agentBubbleRef.current]
+				const rects = [
+					bloomRef.current,
+					musicBubbleRef.current,
+					shelfBubbleRef.current,
+					agentBubbleRef.current
+				]
 					.filter((el): el is NonNullable<typeof el> => el !== null)
 					.map((el) => el.getBoundingClientRect());
 				const left = Math.min(...rects.map((r) => r.left));
@@ -2643,29 +2654,47 @@ function App() {
 		return () => clearInterval(interval);
 	}, [bloomMode, refreshWifiStatus]);
 
-	// Poll system metrics for status widgets
+	// Poll system metrics for status widgets, but only the ones the user
+	// placed beside the clock: with none configured, nothing is polled.
+	const metricWidgetKey = ["cpu", "ram", "disk", "net"]
+		.filter((id) => statusWidgets.left.includes(id) || statusWidgets.right.includes(id))
+		.join(",");
 	useEffect(() => {
+		if (!metricWidgetKey) return;
+		const wanted = new Set(metricWidgetKey.split(","));
 		const fetchMetrics = () => {
-			invoke<number>("get_cpu_usage")
-				.then(setCpuUsage)
-				.catch((e) => console.warn("CPU:", e));
-			invoke<number>("get_ram_usage")
-				.then(setRamUsage)
-				.catch((e) => console.warn("RAM:", e));
-			invoke<number>("get_disk_space")
-				.then(setDiskSpace)
-				.catch((e) => console.warn("Disk:", e));
-			invoke<[number, number]>("get_network_speed")
-				.then(([up, down]) => {
-					setNetUpSpeed(up);
-					setNetDownSpeed(down);
-				})
-				.catch(() => {});
+			if (wanted.has("cpu"))
+				invoke<number>("get_cpu_usage")
+					.then(setCpuUsage)
+					.catch((e) => console.warn("CPU:", e));
+			if (wanted.has("ram"))
+				invoke<number>("get_ram_usage")
+					.then(setRamUsage)
+					.catch((e) => console.warn("RAM:", e));
+			if (wanted.has("net"))
+				invoke<[number, number]>("get_network_speed")
+					.then(([up, down]) => {
+						setNetUpSpeed(up);
+						setNetDownSpeed(down);
+					})
+					.catch((e) => console.warn("Network:", e));
+		};
+		// Free disk space changes slowly; once a minute is plenty.
+		const fetchDisk = () => {
+			if (wanted.has("disk"))
+				invoke<number>("get_disk_space")
+					.then(setDiskSpace)
+					.catch((e) => console.warn("Disk:", e));
 		};
 		fetchMetrics();
+		fetchDisk();
 		const interval = setInterval(fetchMetrics, 3000);
-		return () => clearInterval(interval);
-	}, []);
+		const diskInterval = setInterval(fetchDisk, 60000);
+		return () => {
+			clearInterval(interval);
+			clearInterval(diskInterval);
+		};
+	}, [metricWidgetKey]);
 
 	// Listen for brightness changes
 	useEffect(() => {
@@ -3169,7 +3198,8 @@ function App() {
 
 	// Calculate width dynamically based on enabled features
 	const getDynamicWidth = () => {
-		if (agentAlert || (agentAlertOnScreen && !isOpen && !deviceAlertOnScreen)) return agentActivityFitWidth + 24;
+		if (agentAlert || (agentAlertOnScreen && !isOpen && !deviceAlertOnScreen))
+			return agentActivityFitWidth + 24;
 		if (bloomMode === "announcement" && announcement && !announcementDismissed) return 380;
 		if (bloomMode === "device" && deviceAlert) return 330;
 		if (isCalendarMode) return 480;
@@ -3700,7 +3730,9 @@ function App() {
 												}
 											>
 												<AnimatePresence mode="wait">
-													{!agentAlert && !agentAlertOnScreen && (showPowerPulse || showLowBatteryPulse || showUpdatePulse) &&
+													{!agentAlert &&
+													!agentAlertOnScreen &&
+													(showPowerPulse || showLowBatteryPulse || showUpdatePulse) &&
 													!isHovered ? (
 														showUpdatePulse ? (
 															<motion.div
@@ -4285,55 +4317,57 @@ function App() {
 
 												{/* Brightness Slider (hidden when no display takes brightness commands) */}
 												{brightnessSupported !== false && (
-												<div className="cc-classic-slider-row">
-													<div className="cc-classic-slider-label">
-														<button
-															type="button"
-															className="cc-level-toggle"
-															onClick={toggleBrightnessLevel}
-															aria-label={
-																currentBrightness > 0
-																	? t("ui.app.minimizeBrightness")
-																	: t("ui.app.restoreBrightness")
-															}
-															aria-pressed={currentBrightness === 0}
-															title={
-																currentBrightness > 0
-																	? t("ui.app.minimizeBrightness")
-																	: t("ui.app.restoreBrightness")
-															}
-														>
-															<CommandBrightnessIcon />
-														</button>
-														<span>{t("notch.commandCenter.brightness")}</span>
+													<div className="cc-classic-slider-row">
+														<div className="cc-classic-slider-label">
+															<button
+																type="button"
+																className="cc-level-toggle"
+																onClick={toggleBrightnessLevel}
+																aria-label={
+																	currentBrightness > 0
+																		? t("ui.app.minimizeBrightness")
+																		: t("ui.app.restoreBrightness")
+																}
+																aria-pressed={currentBrightness === 0}
+																title={
+																	currentBrightness > 0
+																		? t("ui.app.minimizeBrightness")
+																		: t("ui.app.restoreBrightness")
+																}
+															>
+																<CommandBrightnessIcon />
+															</button>
+															<span>{t("notch.commandCenter.brightness")}</span>
+														</div>
+														<div className="cc-classic-slider-track">
+															<input
+																type="range"
+																min="0"
+																max="100"
+																step="1"
+																aria-label={t("notch.commandCenter.brightness")}
+																value={currentBrightness}
+																onChange={(e) => handleBrightnessChange(parseInt(e.target.value))}
+																onPointerDown={(e) => e.stopPropagation()}
+																onClick={(e) => e.stopPropagation()}
+																className="cc-classic-input"
+															/>
+															<div
+																className="cc-classic-fill"
+																style={{ width: `${currentBrightness}%` }}
+															/>
+														</div>
+														<span className="cc-classic-percentage">{currentBrightness}%</span>
 													</div>
-													<div className="cc-classic-slider-track">
-														<input
-															type="range"
-															min="0"
-															max="100"
-															step="1"
-															aria-label={t("notch.commandCenter.brightness")}
-															value={currentBrightness}
-															onChange={(e) => handleBrightnessChange(parseInt(e.target.value))}
-															onPointerDown={(e) => e.stopPropagation()}
-															onClick={(e) => e.stopPropagation()}
-															className="cc-classic-input"
-														/>
-														<div
-															className="cc-classic-fill"
-															style={{ width: `${currentBrightness}%` }}
-														/>
-													</div>
-													<span className="cc-classic-percentage">{currentBrightness}%</span>
-												</div>
 												)}
 											</div>
 										</motion.div>
 									)}
 								</AnimatePresence>
 
-								<AnimatePresence onExitComplete={() => setAgentAlertOnScreen(agentAlertRef.current !== null)}>
+								<AnimatePresence
+									onExitComplete={() => setAgentAlertOnScreen(agentAlertRef.current !== null)}
+								>
 									{agentAlert && (
 										<AgentAlert
 											key={`${agentAlert.agent}:${agentAlert.session}`}
@@ -4695,16 +4729,33 @@ function App() {
 					</AnimatePresence>
 				</motion.div>
 				<AnimatePresence onExitComplete={() => reportNotchRect.current()}>
-					{agentAlerts.attention.length > 0 && agentAlert?.kind !== "attention" && !isOpen && isVisible && !isHidden && (
-						<motion.button ref={agentBubbleRef} type="button" className="activity-bubble agent-bubble"
-							style={{ right: "50%", marginRight: getDynamicWidth() / 2 + (showShelfBubble ? 62 : 8) }}
-							initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-							onAnimationComplete={() => reportNotchRect.current()}
-							aria-label={tCount("agentActivity.attentionBadge", agentAlerts.attention.length)}
-							onClick={(event) => { event.stopPropagation(); agentAlerts.replay(); }}>
-							<AgentLogo agent={agentAlerts.attention[0].agent} /><span>{agentAlerts.attention.length}</span>
-						</motion.button>
-					)}
+					{agentAlerts.attention.length > 0 &&
+						agentAlert?.kind !== "attention" &&
+						!isOpen &&
+						isVisible &&
+						!isHidden && (
+							<motion.button
+								ref={agentBubbleRef}
+								type="button"
+								className="activity-bubble agent-bubble"
+								style={{
+									right: "50%",
+									marginRight: getDynamicWidth() / 2 + (showShelfBubble ? 62 : 8)
+								}}
+								initial={{ opacity: 0 }}
+								animate={{ opacity: 1 }}
+								exit={{ opacity: 0 }}
+								onAnimationComplete={() => reportNotchRect.current()}
+								aria-label={tCount("agentActivity.attentionBadge", agentAlerts.attention.length)}
+								onClick={(event) => {
+									event.stopPropagation();
+									agentAlerts.replay();
+								}}
+							>
+								<AgentLogo agent={agentAlerts.attention[0].agent} />
+								<span>{agentAlerts.attention.length}</span>
+							</motion.button>
+						)}
 				</AnimatePresence>
 				{/* The shelf's items, as a bubble on the left of the collapsed pill */}
 				<AnimatePresence onExitComplete={() => reportNotchRect.current()}>

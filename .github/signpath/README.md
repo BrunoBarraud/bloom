@@ -62,10 +62,11 @@ instead of adding duplicates; keep the policy slugs `test-signing` and
    shows both files. SignPath auto-generates a slug from the name (for example
    `Windows_Installers`); keep it and pass it as `artifact_configuration_slug`
    if it differs from the workflow default.
-5. Confirm the **`test-signing`** policy (purpose: *test*) uses the provided
+
+5. Confirm the **`test-signing`** policy (purpose: _test_) uses the provided
    self-signed certificate. Enable **trusted build system verification** for
    GitHub.com, enable **origin verification** with `main` as the allowed branch,
-   and add the CI user as a *Submitter*. Leave the pre-created
+   and add the CI user as a _Submitter_. Leave the pre-created
    `release-signing` policy invalid until the production certificate arrives.
 6. Create an API token for the CI user (with submitter permission on the
    project) and add it to the repository as the `SIGNPATH_API_TOKEN` secret.
@@ -88,7 +89,7 @@ be present.
 
 After SignPath has imported the production certificate:
 
-1. Create a `release-signing` policy (purpose: *release*) with the production
+1. Create a `release-signing` policy (purpose: _release_) with the production
    certificate and the same trusted-build-system and origin-verification rules.
 2. `release.yml` already builds into a **draft** release. Add the signing steps
    between the draft build and publishing: sign the installers, replace the
@@ -109,5 +110,6 @@ After SignPath has imported the production certificate:
    in `latest.json` with the matching `<file>.sig`, writes UTF-8 without a BOM,
    and fails if any signature is missing. It has been dry-run against the live
    v3.10.2 manifest.
+
 4. Confirm `bun scripts/verify-updater.mjs vX.Y.Z` passes, then publish the
    draft.

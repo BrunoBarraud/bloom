@@ -141,8 +141,7 @@ export function validateTriage(value, candidates, excerpts) {
 function shouldFlagDuplicate(result, candidates) {
 	return result.duplicates.some(
 		(d) =>
-			d.confidence === "high" &&
-			candidates.some((c) => c.number === d.number && c.state === "open")
+			d.confidence === "high" && candidates.some((c) => c.number === d.number && c.state === "open")
 	);
 }
 

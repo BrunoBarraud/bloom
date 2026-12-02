@@ -5,7 +5,17 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Effect } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { X, Settings, Palette, PanelTop, Monitor, Layers, Info, Megaphone, Plug } from "lucide-react";
+import {
+	X,
+	Settings,
+	Palette,
+	PanelTop,
+	Monitor,
+	Layers,
+	Info,
+	Megaphone,
+	Plug
+} from "lucide-react";
 import { IntegrationsTab } from "./settings/IntegrationsTab";
 import {
 	useSettings,
@@ -241,7 +251,12 @@ function SettingsApp() {
 							}}
 						/>
 					)}
-					{activeTab === "integrations" && <IntegrationsTab agentAlertsEnabled={settings.agentAlertsEnabled} onToggleAgentAlerts={settings.toggleAgentAlerts} />}
+					{activeTab === "integrations" && (
+						<IntegrationsTab
+							agentAlertsEnabled={settings.agentAlertsEnabled}
+							onToggleAgentAlerts={settings.toggleAgentAlerts}
+						/>
+					)}
 					{activeTab === "appearance" && (
 						<AppearanceTab
 							themeMode={settings.themeMode}

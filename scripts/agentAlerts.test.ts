@@ -119,7 +119,6 @@ test("elapsed time uses total minutes and never goes negative", () => {
 	expect(formatAgentElapsed(1000, 3_662_000)).toBe("61:01");
 });
 
-
 test("automatic approval checks stay working and keep the turn duration", () => {
 	let state = receive(EMPTY_ALERTS, "s1", "working", 1000);
 	state = reduce(state, { type: "present", now: 1001 });
@@ -131,22 +130,24 @@ test("automatic approval checks stay working and keep the turn duration", () => 
 	expect(state.active?.kind).toBe("working");
 	expect(state.active?.activity).toBe("working");
 	expect(state.active?.started).toBe(1000);
-	expect(state.entries.some(entry => entry.kind === "attention")).toBe(false);
+	expect(state.entries.some((entry) => entry.kind === "attention")).toBe(false);
 	state = receive(state, "s1", "working", 20_000);
 	expect(state.active?.started).toBe(1000);
 });
 
-
 test("activity width groups logo and status with a gap before duration", () => {
 	expect(agentActivityWidth(50, 34)).toBe(224);
 	expect(agentActivityWidth(90, 34)).toBe(224);
-	for (const [status, duration] of [[50, 34], [120, 34], [120, 48]]) {
+	for (const [status, duration] of [
+		[50, 34],
+		[120, 34],
+		[120, 48]
+	]) {
 		const gap = agentActivityWidth(status, duration) - 32 - 20 - 8 - status - duration;
 		expect(gap).toBeGreaterThanOrEqual(24);
 	}
 	expect(agentActivityWidth(120, 48)).toBe(agentActivityWidth(120, 34) + 14);
 });
-
 
 test("approval labels stay neutral for current and older installed Codex hooks", () => {
 	expect(AGENT_ACTIVITIES.working).toBe("Working");
@@ -156,14 +157,22 @@ test("approval labels stay neutral for current and older installed Codex hooks",
 test("a manual approval pause stays neutral without inventing an attention event", () => {
 	let state = receive(EMPTY_ALERTS, "s1", "working", 1000);
 	state = reduce(state, { type: "present", now: 1001 });
-	state = reduce(state, { type: "receive", alert: { ...alert("s1", "working"), activity: "working" }, now: 5000 });
+	state = reduce(state, {
+		type: "receive",
+		alert: { ...alert("s1", "working"), activity: "working" },
+		now: 5000
+	});
 	state = reduce(state, { type: "prune", now: 65_000 });
 	expect(state.active?.activity).toBe("working");
 	expect(state.active?.started).toBe(1000);
-	expect(state.entries.some(entry => entry.kind === "attention")).toBe(false);
+	expect(state.entries.some((entry) => entry.kind === "attention")).toBe(false);
 	// The hooks cannot observe the accept decision or execution start. The next
 	// event is tool completion, which returns the status to Thinking.
-	state = reduce(state, { type: "receive", alert: { ...alert("s1", "working"), activity: "thinking" }, now: 70_000 });
+	state = reduce(state, {
+		type: "receive",
+		alert: { ...alert("s1", "working"), activity: "thinking" },
+		now: 70_000
+	});
 	expect(state.active?.activity).toBe("thinking");
 	expect(state.active?.started).toBe(1000);
 	state = receive(state, "s1", "ready", 80_000);

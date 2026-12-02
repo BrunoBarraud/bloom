@@ -3738,11 +3738,20 @@ pub fn get_ram_usage() -> Result<f32, String> {
 #[tauri::command]
 pub fn get_disk_space() -> Result<u64, String> {
     unsafe {
+        // The drive Windows is installed on, which is not always C:.
+        let mut windows_dir = [0u16; 260];
+        let length =
+            windows::Win32::System::SystemInformation::GetWindowsDirectoryW(Some(&mut windows_dir));
+        let root: Vec<u16> = if length >= 3 && length as usize <= windows_dir.len() {
+            windows_dir[..3].iter().copied().chain(Some(0)).collect()
+        } else {
+            "C:\\".encode_utf16().chain(Some(0)).collect()
+        };
         let mut free_bytes = 0u64;
         let mut total_bytes = 0u64;
         let mut total_free = 0u64;
         windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
-            windows::core::w!("C:\\"),
+            windows::core::PCWSTR(root.as_ptr()),
             Some(&mut free_bytes),
             Some(&mut total_bytes),
             Some(&mut total_free),
