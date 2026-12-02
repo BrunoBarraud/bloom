@@ -638,6 +638,25 @@ function OverlayApp() {
 	const [brightnessEdgeEnabled, setBrightnessEdgeEnabled] = useState(
 		() => localStorage.getItem("bloom-brightness-edge-enabled") !== "false"
 	);
+	// false on desktops whose monitors ignore brightness commands: the right
+	// edge then doesn't open a brightness slider that can't do anything.
+	const brightnessSupportedRef = useRef<boolean | null>(null);
+	useEffect(() => {
+		const ask = (retries: number) =>
+			invoke<boolean | null>("get_brightness_support")
+				.then((supported) => {
+					if (supported !== null) brightnessSupportedRef.current = supported;
+					else if (retries > 0) setTimeout(() => ask(retries - 1), 2000);
+				})
+				.catch(() => {});
+		ask(3);
+		const unlisten = listen<boolean>("brightness-support", (event) => {
+			brightnessSupportedRef.current = event.payload;
+		});
+		return () => {
+			unlisten.then((f) => f());
+		};
+	}, []);
 
 	// Shared state
 	const [scale, setScale] = useState(() =>
@@ -822,6 +841,7 @@ function OverlayApp() {
 
 		const brightEdgePromise = listen<boolean>("brightness-edge-hover", (event) => {
 			if (splashActiveRef.current || !brightnessOverlayEnabled || !brightnessEdgeEnabled) return;
+			if (brightnessSupportedRef.current === false) return;
 			if (event.payload) {
 				setMode("brightness");
 				if (timeoutRef.current) clearTimeout(timeoutRef.current);

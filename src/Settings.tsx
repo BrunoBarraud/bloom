@@ -266,6 +266,8 @@ function SettingsApp() {
 						<NotchTab
 							notchMode={settings.notchMode}
 							setNotchModeValue={settings.setNotchModeValue}
+							notchReserveSpace={settings.notchReserveSpace}
+							toggleNotchReserveSpace={settings.toggleNotchReserveSpace}
 							notchEdgeDelay={settings.notchEdgeDelay}
 							handleNotchEdgeDelayChange={settings.handleNotchEdgeDelayChange}
 							calendarMondayFirst={settings.calendarMondayFirst}
@@ -340,6 +342,8 @@ function SettingsApp() {
 							toggleDockExtrasRecycleBin={settings.toggleDockExtrasRecycleBin}
 							dockTaskView={settings.dockTaskView}
 							toggleDockTaskView={settings.toggleDockTaskView}
+							dockSearch={settings.dockSearch}
+							toggleDockSearch={settings.toggleDockSearch}
 							dockExtrasFolders={settings.dockExtrasFolders}
 							toggleDockExtraFolder={settings.toggleDockExtraFolder}
 							dockExtrasCustomFolders={settings.dockExtrasCustomFolders}

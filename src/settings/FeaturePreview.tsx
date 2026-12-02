@@ -602,6 +602,7 @@ export function FeaturePreview({ tab, settings, focus }: FeaturePreviewProps) {
 			},
 			notch: {
 				"notch-behavior": "resting",
+				"reserve-space": "resting",
 				"peek-delay": "resting",
 				"remember-last-panel": "resting",
 				"default-panel": "resting",
@@ -627,6 +628,7 @@ export function FeaturePreview({ tab, settings, focus }: FeaturePreviewProps) {
 				"show-background-apps": "dock",
 				"icon-only": "dock",
 				"task-view": "dock",
+				search: "dock",
 				"app-separator": "dock",
 				"win-number-shortcuts": "dock",
 				"adaptive-mode": "dock",

@@ -154,6 +154,9 @@ export function useSettings() {
 	const [dockTaskView, setDockTaskView] = useState(
 		() => localStorage.getItem("bloom-dock-task-view") === "true"
 	);
+	const [dockSearch, setDockSearch] = useState(
+		() => localStorage.getItem("bloom-dock-search") !== "false"
+	);
 	const [dockExtrasFolders, setDockExtrasFolders] = useState(
 		() => localStorage.getItem("bloom-dock-extras-folders") ?? DEFAULT_ENABLED_FOLDERS
 	);
@@ -171,6 +174,10 @@ export function useSettings() {
 		return val !== null ? parseInt(val) : 200;
 	});
 	const [notchMode, setNotchMode] = useState("fixed");
+	// Fixed notch: reserve a strip at the top (true) or float over windows.
+	const [notchReserveSpace, setNotchReserveSpace] = useState(
+		() => localStorage.getItem("bloom-notch-reserve-space") !== "false"
+	);
 	const [notchEdgeDelay, setNotchEdgeDelay] = useState(() => {
 		const val = localStorage.getItem("bloom-notch-edge-delay");
 		return val !== null ? parseInt(val) : 200;
@@ -273,6 +280,7 @@ export function useSettings() {
 			apply(getVal("bloom-dock-extras-drives"), setDockExtrasDrives, readBool);
 			apply(getVal("bloom-dock-extras-recycle-bin"), setDockExtrasRecycleBin, readBool);
 			apply(getVal("bloom-dock-task-view"), setDockTaskView, readBool);
+			apply(getVal("bloom-dock-search"), setDockSearch, readBool);
 			apply(getVal("bloom-dock-extras-hidden-drives"), setDockExtrasHiddenDrives, (v) => v);
 			apply(getVal("bloom-dock-extras-folders"), setDockExtrasFolders, (v) => v);
 			apply(getVal("bloom-dock-extras-custom-folders"), setDockExtrasCustomFolders, (v) => v);
@@ -283,6 +291,7 @@ export function useSettings() {
 
 			apply(getVal("bloom-notch-mode"), setNotchMode, (v) => (v === "auto-hide" ? "smart" : v));
 			apply(getVal("bloom-notch-edge-delay"), setNotchEdgeDelay, parseInt);
+			apply(getVal("bloom-notch-reserve-space"), setNotchReserveSpace, readBool);
 			apply(getVal("bloom-dock-mode"), setDockMode, (v) => (v === "auto-hide" ? "smart" : v));
 			apply(getVal("bloom-dock-edge-delay"), setDockEdgeDelay, parseInt);
 
@@ -414,6 +423,7 @@ export function useSettings() {
 		"bloom-dock-edge-delay": setDockEdgeDelay,
 		"bloom-notch-mode": setNotchMode,
 		"bloom-notch-edge-delay": setNotchEdgeDelay,
+		"bloom-notch-reserve-space": { set: setNotchReserveSpace, defaultValue: true },
 		"bloom-dock-enabled": setDockEnabled,
 		"bloom-dock-icon-only": setDockIconOnly,
 		"bloom-dock-separator-enabled": setDockSeparatorEnabled,
@@ -426,6 +436,7 @@ export function useSettings() {
 		"bloom-dock-extras-drives": setDockExtrasDrives,
 		"bloom-dock-extras-recycle-bin": setDockExtrasRecycleBin,
 		"bloom-dock-task-view": setDockTaskView,
+		"bloom-dock-search": { set: setDockSearch, defaultValue: true },
 		"bloom-dock-extras-hidden-drives": setDockExtrasHiddenDrives,
 		"bloom-dock-extras-folders": setDockExtrasFolders,
 		"bloom-dock-extras-custom-folders": setDockExtrasCustomFolders,
@@ -810,6 +821,12 @@ export function useSettings() {
 		saveSetting("bloom-dock-task-view", String(next));
 	};
 
+	const toggleDockSearch = () => {
+		const next = !dockSearch;
+		setDockSearch(next);
+		saveSetting("bloom-dock-search", String(next));
+	};
+
 	const toggleDockExtraFolder = (id: string) => {
 		const next = toggleEnabledFolder(dockExtrasFolders, id);
 		setDockExtrasFolders(next);
@@ -862,6 +879,12 @@ export function useSettings() {
 	const setNotchModeValue = (newMode: string) => {
 		setNotchMode(newMode);
 		saveSetting("bloom-notch-mode", newMode);
+	};
+
+	const toggleNotchReserveSpace = () => {
+		const next = !notchReserveSpace;
+		setNotchReserveSpace(next);
+		saveSetting("bloom-notch-reserve-space", String(next));
 	};
 
 	const handleDockEdgeDelayChange = (val: number) => {
@@ -1081,6 +1104,8 @@ export function useSettings() {
 		// Notch
 		notchMode,
 		setNotchModeValue,
+		notchReserveSpace,
+		toggleNotchReserveSpace,
 		notchEdgeDelay,
 		handleNotchEdgeDelayChange,
 		calendarMondayFirst,
@@ -1159,6 +1184,8 @@ export function useSettings() {
 		toggleDockExtrasRecycleBin,
 		dockTaskView,
 		toggleDockTaskView,
+		dockSearch,
+		toggleDockSearch,
 		dockExtrasFolders,
 		toggleDockExtraFolder,
 		dockExtrasCustomFolders,

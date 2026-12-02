@@ -133,6 +133,16 @@ function TaskViewIcon() {
 	);
 }
 
+// Search glyph: a magnifying glass, as on the taskbar.
+function SearchIcon() {
+	return (
+		<svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round">
+			<circle cx="10.5" cy="10.5" r="6.5" />
+			<path d="M15.5 15.5 20.5 20.5" />
+		</svg>
+	);
+}
+
 function resolveStartIcon(startIcon: string): string {
 	if (startIcon === "bloom-colorful") return "/bloom-colorful.png";
 	if (startIcon === "bloom-golden") return "/bloom-golden.png";
@@ -209,6 +219,10 @@ const Dock = memo(function Dock() {
 	const [dockTaskView, setDockTaskView] = useState(
 		() => localStorage.getItem("bloom-dock-task-view") === "true"
 	);
+	// Search button beside Start; on unless turned off.
+	const [dockSearch, setDockSearch] = useState(
+		() => localStorage.getItem("bloom-dock-search") !== "false"
+	);
 	const [startIcon, setStartIcon] = useState(
 		() => localStorage.getItem("bloom-start-icon") || "default"
 	);
@@ -236,6 +250,7 @@ const Dock = memo(function Dock() {
 		app: AppInfo | null;
 		extra?: DockExtra | null;
 		taskView?: boolean;
+		search?: boolean;
 	} | null>(null);
 	const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
 	const [activeOrder, setActiveOrder] = useState<string[]>([]);
@@ -441,6 +456,7 @@ const Dock = memo(function Dock() {
 			const adaptive = getVal("bloom-dock-adaptive", "false");
 			setDockAdaptive(adaptive === "true");
 			setDockTaskView(getVal("bloom-dock-task-view", "false") === "true");
+			setDockSearch(getVal("bloom-dock-search", "true") === "true");
 
 			const startIconVal = getVal("bloom-start-icon", "default") || "default";
 			setStartIcon(startIconVal);
@@ -525,6 +541,7 @@ const Dock = memo(function Dock() {
 		"bloom-dock-separator-enabled": setDockSeparatorEnabled,
 		"bloom-dock-adaptive": setDockAdaptive,
 		"bloom-dock-task-view": setDockTaskView,
+		"bloom-dock-search": { set: setDockSearch, defaultValue: true },
 		"bloom-start-icon": setStartIcon,
 		"bloom-scale": setScale,
 		"bloom-language": {
@@ -892,6 +909,18 @@ const Dock = memo(function Dock() {
 
 	const openTaskView = () => {
 		invoke("open_system_action", { action: "task-view" }).catch(showActionError);
+	};
+
+	const openSearch = () => {
+		invoke("open_system_action", { action: "search" }).catch(showActionError);
+	};
+
+	// Like hiding the taskbar's search button; Settings turns it back on.
+	const hideSearch = () => {
+		setDockSearch(false);
+		localStorage.setItem("bloom-dock-search", "false");
+		invoke("save_setting", { key: "bloom-dock-search", value: "false" }).catch(showActionError);
+		closeMenu();
 	};
 
 	// Like the taskbar's "Hide Task View button"; Settings turns it back on.
@@ -1476,6 +1505,50 @@ const Dock = memo(function Dock() {
 									</motion.div>
 								)}
 
+								{dockSearch && (
+									<motion.div
+										key="search"
+										initial={{ opacity: 0, scale: 0 }}
+										animate={{ opacity: 1, scale: 1 }}
+										exit={{ opacity: 0, scale: 0, transition: { duration: 0.12 } }}
+										className="dock-icon-wrapper"
+										onContextMenu={(e) => {
+											e.stopPropagation();
+											e.preventDefault();
+											setContextMenu({ x: e.clientX, y: e.clientY, app: null, search: true });
+										}}
+										onMouseEnter={() => setHoveredApp("search")}
+										onMouseLeave={() => {
+											setHoveredApp(null);
+											setPressedApp(null);
+										}}
+									>
+										{(!dockPreviewEnabled || hoveredApp === "search") && (
+											<div className="tooltip">{t("ui.dock.search")}</div>
+										)}
+										<motion.div
+											className="dock-icon"
+											variants={iconVariants}
+											animate={
+												pressedApp === "search"
+													? "tap"
+													: hoveredApp === "search"
+														? "hover"
+														: "idle"
+											}
+											onPointerDown={() => setPressedApp("search")}
+											onPointerUp={() => setPressedApp(null)}
+											onPointerCancel={() => setPressedApp(null)}
+											onClick={(e) => {
+												e.stopPropagation();
+												openSearch();
+											}}
+										>
+											<SearchIcon />
+										</motion.div>
+									</motion.div>
+								)}
+
 								{dockTaskView && (
 									<motion.div
 										key="task-view"
@@ -1907,6 +1980,7 @@ const Dock = memo(function Dock() {
 				>
 					{!contextMenu.extra &&
 						!contextMenu.taskView &&
+						!contextMenu.search &&
 						(!contextMenu.app || contextMenu.app.path === "start") && (
 							<div
 								style={{
@@ -1983,6 +2057,22 @@ const Dock = memo(function Dock() {
 									</div>
 								</>
 							)}
+						</>
+					) : contextMenu.search ? (
+						<>
+							<div
+								className="menu-item"
+								onClick={() => {
+									closeMenu();
+									openSearch();
+								}}
+							>
+								{t("ui.dock.openSearch")}
+							</div>
+							<div className="menu-divider" />
+							<div className="menu-item" onClick={hideSearch}>
+								{t("ui.dock.hideSearch")}
+							</div>
 						</>
 					) : contextMenu.taskView ? (
 						<>

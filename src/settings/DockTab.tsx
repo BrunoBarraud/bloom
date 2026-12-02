@@ -20,6 +20,7 @@ import {
 	FolderOpen,
 	FolderPlus,
 	Plus,
+	Search,
 	X
 } from "lucide-react";
 import { SettingRow } from "./SettingRow";
@@ -132,6 +133,8 @@ interface DockTabProps {
 	toggleDockExtrasRecycleBin: () => void;
 	dockTaskView: boolean;
 	toggleDockTaskView: () => void;
+	dockSearch: boolean;
+	toggleDockSearch: () => void;
 	dockExtrasFolders: string;
 	toggleDockExtraFolder: (id: string) => void;
 	dockExtrasCustomFolders: string;
@@ -170,6 +173,8 @@ export function DockTab({
 	toggleDockExtrasRecycleBin,
 	dockTaskView,
 	toggleDockTaskView,
+	dockSearch,
+	toggleDockSearch,
 	dockExtrasFolders,
 	toggleDockExtraFolder,
 	dockExtrasCustomFolders,
@@ -304,6 +309,18 @@ export function DockTab({
 									checked={dockSeparatorEnabled}
 									onChange={toggleDockSeparator}
 								/>
+								<span className="slider"></span>
+							</label>
+						</SettingRow>
+
+						<SettingRow
+							previewId="search"
+							icon={Search}
+							label={t("ui.dock.search")}
+							desc={t("ui.dockTab.showTheSearchButtonBesideStart")}
+						>
+							<label className="toggle-switch">
+								<input type="checkbox" checked={dockSearch} onChange={toggleDockSearch} />
 								<span className="slider"></span>
 							</label>
 						</SettingRow>

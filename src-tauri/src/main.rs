@@ -186,6 +186,7 @@ fn main() {
             get_volume,
             get_volume_state,
             get_brightness,
+            get_brightness_support,
             set_volume,
             get_audio_sessions,
             set_app_volume,

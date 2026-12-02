@@ -1293,21 +1293,35 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
 
     let handle_brightness = app_handle.clone();
     std::thread::spawn(move || {
+        // Records whether brightness can be controlled at all, so the UI can
+        // hide the slider on desktops whose monitors ignore brightness commands.
+        let publish_support = |supported: bool| {
+            BRIGHTNESS_SUPPORT.store(if supported { 1 } else { 2 }, Ordering::Relaxed);
+            let _ = handle_brightness.emit("brightness-support", supported);
+        };
         let com_lib = match COMLibrary::new() {
             Ok(lib) => lib,
-            Err(_) => return,
+            Err(_) => {
+                publish_support(ddc_brightness_supported());
+                return;
+            }
         };
         let wmi_con = match WMIConnection::with_namespace_path("root\\WMI", com_lib) {
             Ok(con) => con,
-            Err(_) => return,
+            Err(_) => {
+                publish_support(ddc_brightness_supported());
+                return;
+            }
         };
-        let mut last_brightness = match wmi_con.query::<WmiMonitorBrightness>() {
-            Ok(res) => res
-                .first()
-                .map(|b| b.current_brightness as u32)
-                .unwrap_or(50),
-            Err(_) => 50,
-        };
+        // A laptop's built-in panel answers this query; desktops return nothing.
+        let panel = wmi_con
+            .query::<WmiMonitorBrightness>()
+            .ok()
+            .filter(|res| !res.is_empty());
+        publish_support(panel.is_some() || ddc_brightness_supported());
+        let mut last_brightness = panel
+            .and_then(|res| res.first().map(|b| b.current_brightness as u32))
+            .unwrap_or(50);
         CURRENT_BRIGHTNESS.store(last_brightness, Ordering::Relaxed);
         // Brightness keys are handled by Windows or the firmware, so follow the
         // resulting changes as they happen; the overlay then appears at once.
@@ -1751,6 +1765,91 @@ fn dock_span_px(dock: IntRect, scale: f64) -> (i32, i32) {
 
 fn window_reaches_dock(span: (i32, i32), window: (i32, i32, i32), trigger_y: i32) -> bool {
     window.0 < span.1 - 4 && window.1 > span.0 + 4 && window.2 > trigger_y + 4
+}
+
+/// Whether any external monitor reports its brightness over DDC/CI, which is
+/// what `set_physical_monitors_brightness` needs to change it.
+fn ddc_brightness_supported() -> bool {
+    unsafe {
+        use windows::core::BOOL;
+        use windows::Win32::Foundation::{LPARAM, RECT};
+        use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, HDC, HMONITOR};
+
+        unsafe extern "system" fn monitor_enum_proc(
+            hmonitor: HMONITOR,
+            _: HDC,
+            _: *mut RECT,
+            lparam: LPARAM,
+        ) -> BOOL {
+            let found = &mut *(lparam.0 as *mut bool);
+            #[repr(C)]
+            #[derive(Clone, Copy)]
+            struct PHYSICAL_MONITOR {
+                h_physical_monitor: usize,
+                sz_physical_monitor_description: [u16; 128],
+            }
+            #[link(name = "dxva2")]
+            extern "system" {
+                fn GetNumberOfPhysicalMonitorsFromHMONITOR(
+                    hMonitor: HMONITOR,
+                    pdwNumberOfPhysicalMonitors: *mut u32,
+                ) -> BOOL;
+                fn GetPhysicalMonitorsFromHMONITOR(
+                    hMonitor: HMONITOR,
+                    dwPhysicalMonitorArraySize: u32,
+                    pPhysicalMonitorArray: *mut PHYSICAL_MONITOR,
+                ) -> BOOL;
+                fn DestroyPhysicalMonitors(
+                    dwPhysicalMonitorArraySize: u32,
+                    pPhysicalMonitorArray: *mut PHYSICAL_MONITOR,
+                ) -> BOOL;
+                fn GetMonitorBrightness(
+                    hMonitor: usize,
+                    pdwMinimumBrightness: *mut u32,
+                    pdwCurrentBrightness: *mut u32,
+                    pdwMaximumBrightness: *mut u32,
+                ) -> BOOL;
+            }
+
+            let mut count = 0u32;
+            if GetNumberOfPhysicalMonitorsFromHMONITOR(hmonitor, &mut count).as_bool() && count > 0
+            {
+                let mut monitors = vec![std::mem::zeroed::<PHYSICAL_MONITOR>(); count as usize];
+                if GetPhysicalMonitorsFromHMONITOR(hmonitor, count, monitors.as_mut_ptr()).as_bool()
+                {
+                    for mon in &monitors {
+                        if mon.h_physical_monitor == 0 {
+                            continue;
+                        }
+                        let (mut min, mut current, mut max) = (0u32, 0u32, 0u32);
+                        if GetMonitorBrightness(
+                            mon.h_physical_monitor,
+                            &mut min,
+                            &mut current,
+                            &mut max,
+                        )
+                        .as_bool()
+                            && max > min
+                        {
+                            *found = true;
+                        }
+                    }
+                    let _ = DestroyPhysicalMonitors(count, monitors.as_mut_ptr());
+                }
+            }
+            // Stop enumerating once one monitor is known to work.
+            (!*found).into()
+        }
+
+        let mut found = false;
+        let _ = EnumDisplayMonitors(
+            None,
+            None,
+            Some(monitor_enum_proc),
+            LPARAM(&mut found as *mut bool as isize),
+        );
+        found
+    }
 }
 
 fn set_physical_monitors_brightness(brightness: u32) {
@@ -3781,8 +3880,18 @@ pub fn reconcile_main_appbar(app: &AppHandle) {
     let _guard = lock_main_appbar();
     let mode = get_setting_str(app, "bloom-notch-mode");
     if let Some(main_win) = app.get_webview_window("main") {
-        set_main_appbar_reservation(main_win, notch_mode_reserves_work_area(mode.as_deref()));
+        set_main_appbar_reservation(
+            main_win,
+            notch_mode_reserves_work_area(mode.as_deref()) && notch_reserve_space_enabled(app),
+        );
     }
+}
+
+/// `bloom-notch-reserve-space`: with it off, the fixed notch stays visible but
+/// floats over windows instead of pushing them down with a reserved strip.
+/// Unset means on, so existing setups don't change.
+fn notch_reserve_space_enabled(app: &AppHandle) -> bool {
+    get_setting_str(app, "bloom-notch-reserve-space").as_deref() != Some("false")
 }
 
 /// Apply an explicit mode to the main AppBar. `change_notch_mode` knows the
@@ -3791,7 +3900,7 @@ pub fn reconcile_main_appbar(app: &AppHandle) {
 pub fn apply_main_appbar_mode(app: &AppHandle, reserve: bool) {
     let _guard = lock_main_appbar();
     if let Some(main_win) = app.get_webview_window("main") {
-        set_main_appbar_reservation(main_win, reserve);
+        set_main_appbar_reservation(main_win, reserve && notch_reserve_space_enabled(app));
     }
 }
 

@@ -76,6 +76,10 @@ pub static BRIGHTNESS_SENDER: OnceLock<Sender<u32>> = OnceLock::new();
 pub static CURRENT_BRIGHTNESS: AtomicU32 = AtomicU32::new(50);
 pub static CURRENT_VOLUME: AtomicU32 = AtomicU32::new(50);
 pub static LAST_BRIGHTNESS_CHANGE: AtomicI64 = AtomicI64::new(0);
+/// Whether any display's brightness can be controlled: a laptop panel (WMI)
+/// or an external monitor that accepts DDC/CI. 0 = not checked yet, 1 = yes,
+/// 2 = no (a desktop whose monitors don't take brightness commands).
+pub static BRIGHTNESS_SUPPORT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 pub static ANY_MEDIA_PLAYING: AtomicBool = AtomicBool::new(false);
 // Whether the Start menu was open when the left button last went down,
 // recorded by the mouse hook before Start can react to the press.

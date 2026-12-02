@@ -30,6 +30,8 @@ const PANEL_CHOICES: readonly { panel: NotchPanelChoice; labelKey: string }[] = 
 interface NotchTabProps {
 	notchMode: string;
 	setNotchModeValue: (mode: string) => void;
+	notchReserveSpace: boolean;
+	toggleNotchReserveSpace: () => void;
 	notchEdgeDelay: number;
 	handleNotchEdgeDelayChange: (val: number) => void;
 	calendarMondayFirst: boolean;
@@ -82,6 +84,8 @@ interface NotchTabProps {
 export function NotchTab({
 	notchMode,
 	setNotchModeValue,
+	notchReserveSpace,
+	toggleNotchReserveSpace,
 	notchEdgeDelay,
 	handleNotchEdgeDelayChange,
 	calendarMondayFirst,
@@ -157,6 +161,24 @@ export function NotchTab({
 						<option value="peek">{t("common.behavior.peek")}</option>
 					</select>
 				</SettingRow>
+
+				{notchMode === "fixed" && (
+					<SettingRow
+						previewId="reserve-space"
+						icon={PanelTop}
+						label={t("ui.notchTab.reserveSpace")}
+						desc={t("ui.notchTab.reserveSpaceDesc")}
+					>
+						<label className="toggle-switch">
+							<input
+								type="checkbox"
+								checked={notchReserveSpace}
+								onChange={toggleNotchReserveSpace}
+							/>
+							<span className="slider"></span>
+						</label>
+					</SettingRow>
+				)}
 
 				{notchMode !== "fixed" && (
 					<SettingRow

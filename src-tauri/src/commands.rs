@@ -3351,6 +3351,9 @@ pub fn save_setting(app: AppHandle, key: String, value: serde_json::Value) -> Re
     if key == "bloom-scale" {
         re_register_appbars(&app, &settings);
     }
+    if key == "bloom-notch-reserve-space" {
+        crate::services::reconcile_main_appbar(&app);
+    }
     Ok(())
 }
 
@@ -3532,6 +3535,18 @@ pub async fn get_volume_state() -> Result<VolumeChangeEvent, String> {
 #[tauri::command]
 pub fn get_brightness() -> u32 {
     crate::state::CURRENT_BRIGHTNESS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Whether brightness can be controlled on this PC (laptop panel or a DDC/CI
+/// monitor). `None` until the check finishes; the `brightness-support` event
+/// then carries the answer.
+#[tauri::command]
+pub fn get_brightness_support() -> Option<bool> {
+    match crate::state::BRIGHTNESS_SUPPORT.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => Some(true),
+        2 => Some(false),
+        _ => None,
+    }
 }
 
 /// Wi-Fi radio and association state, so the notch quick settings tile can show
@@ -4599,6 +4614,7 @@ pub enum SystemAction {
     PowerOptions,
     NetworkConnections,
     TaskView,
+    Search,
 }
 
 #[tauri::command]
@@ -4638,6 +4654,12 @@ pub async fn open_system_action(action: SystemAction) -> Result<(), String> {
             SystemAction::TaskView => (
                 "explorer.exe".into(),
                 "shell:::{3080F90E-D7AD-11D9-BD98-0000947B0257}".into(),
+            ),
+            // Windows Search's shell folder opens the same search panel as
+            // the taskbar's search button (Win+S).
+            SystemAction::Search => (
+                "explorer.exe".into(),
+                "shell:::{2559a1f8-21d7-11d4-bdaf-00c04f60b9f0}".into(),
             ),
         };
         let file: Vec<u16> = file.encode_utf16().chain(Some(0)).collect();

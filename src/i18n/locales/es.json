@@ -216,7 +216,8 @@
 			"imageAlt": "Vista previa {{index}}"
 		},
 		"toast": {
-			"setIconFailed": "No se pudo cambiar el ícono"
+			"setIconFailed": "No se pudo cambiar el ícono",
+			"actionFailed": "No se pudo completar esta acción."
 		}
 	},
 	"notch": {
@@ -507,6 +508,10 @@
 			"removeFromDock": "Quitar del dock",
 			"openTaskView": "Abrir Vista de tareas",
 			"hideTaskView": "Ocultar Vista de tareas",
+			"search": "Buscar",
+			"openSearch": "Abrir búsqueda",
+			"hideSearch": "Ocultar búsqueda",
+			"installedApps": "Aplicaciones instaladas",
 			"trayMenuValue1": "Menú de bandeja {{value1}}",
 			"appTrayMenu": "Menú de bandeja de la app",
 			"close": "Cerrar",
@@ -546,6 +551,7 @@
 			"appSeparator": "Separador de apps",
 			"showADividerBeforeUnpinnedApps": "Mostrar una división antes de las apps no ancladas",
 			"showTheTaskViewButtonBesideStart": "Mostrar el botón Vista de tareas junto a Inicio",
+			"showTheSearchButtonBesideStart": "Mostrar el botón de búsqueda junto a Inicio",
 			"dockExtras": "Extras del dock",
 			"showDrivesFoldersAndTheRecycleBinBesideTheApps": "Mostrar unidades, carpetas y la Papelera junto a las apps",
 			"manageDockExtras": "Administrar extras del dock ",
@@ -601,9 +607,13 @@
 		"generalTab": {
 			"welcomeToBloom": "Te damos la bienvenida a Bloom",
 			"replaySetupAndTheQuickGuide": "Repetir la configuración inicial y la guía rápida",
-			"openSetup": "Abrir configuración inicial"
+			"openSetup": "Abrir configuración inicial",
+			"saveBeforeSetup": "Guarda tu configuración correctamente antes de abrir la configuración inicial."
 		},
 		"notchTab": {
+			"atLeastOnePanel": "El notch necesita al menos un panel",
+			"reserveSpace": "Reservar espacio arriba",
+			"reserveSpaceDesc": "Baja las ventanas para que no queden debajo del notch. Desactivado: el notch flota encima",
 			"restOnTheTopEdgeForNotchedgedelayMsToReveal": "Deja el mouse {{notchEdgeDelay}} ms en el borde superior para mostrarlo",
 			"panels": "Paneles",
 			"mondayFirstCalendar": "Calendario desde el lunes",
@@ -626,7 +636,9 @@
 		},
 		"previewDock": {
 			"dockIsOff": "El dock está desactivado",
-			"previewName": "Vista previa de {{name}}"
+			"previewName": "Vista previa de {{name}}",
+			"folders": "Carpetas",
+			"customFolder": "Carpeta personalizada"
 		},
 		"previewMediaPlayer": {
 			"sampleTrack": "Canción de ejemplo",

@@ -733,6 +733,10 @@ function App() {
 	const [btConnectedNames, setBtConnectedNames] = useState<string[]>([]);
 	const [batterySaverEnabled, setBatterySaverEnabled] = useState(false);
 	const [currentBrightness, setCurrentBrightness] = useState(50);
+	// null until checked. Desktops without a battery or a monitor that takes
+	// brightness commands hide those controls instead of showing fake values.
+	const [brightnessSupported, setBrightnessSupported] = useState<boolean | null>(null);
+	const [hasBattery, setHasBattery] = useState<boolean | null>(null);
 	const previousVolume = useRef(0.5);
 	const previousBrightness = useRef(50);
 	const [calendarMonth, setCalendarMonth] = useState(() => {
@@ -2601,6 +2605,22 @@ function App() {
 		invoke<number>("get_brightness")
 			.then(setCurrentBrightness)
 			.catch(() => {});
+		// Ask again shortly in case the check finished between the ask and the
+		// event listener being registered.
+		const askBrightnessSupport = (retries: number) =>
+			invoke<boolean | null>("get_brightness_support")
+				.then((supported) => {
+					if (supported !== null) setBrightnessSupported(supported);
+					else if (retries > 0) setTimeout(() => askBrightnessSupport(retries - 1), 2000);
+				})
+				.catch(() => {});
+		askBrightnessSupport(3);
+		const unlistenBrightnessSupport = listen<boolean>("brightness-support", (event) =>
+			setBrightnessSupported(event.payload)
+		);
+		invoke<BatteryDetails>("get_battery_details")
+			.then((details) => setHasBattery(details.present))
+			.catch(() => {});
 
 		// Poll battery saver state every 5s (since we can't listen for changes)
 		const interval = setInterval(() => {
@@ -2608,7 +2628,10 @@ function App() {
 				.then(setBatterySaverEnabled)
 				.catch(() => {});
 		}, 5000);
-		return () => clearInterval(interval);
+		return () => {
+			clearInterval(interval);
+			unlistenBrightnessSupport.then((f) => f());
+		};
 	}, []);
 
 	// Refresh Wi-Fi status while the command center is open so changes made
@@ -3061,6 +3084,7 @@ function App() {
 					</>
 				);
 			case "battery":
+				if (hasBattery === false) return null;
 				return statusWidget(
 					"battery",
 					batteryTooltip(
@@ -3157,7 +3181,9 @@ function App() {
 			return 170 + (settingsVisualizerEnabled ? 30 : 0);
 		}
 		if (bloomMode === "status" && isHovered) {
-			const totalWidgets = statusWidgets.left.length + statusWidgets.right.length;
+			const shown = (id: string) => !(id === "battery" && hasBattery === false);
+			const totalWidgets =
+				statusWidgets.left.filter(shown).length + statusWidgets.right.filter(shown).length;
 			return Math.max(Math.min(200 + totalWidgets * 50, 380) - clock24hTrim, statusFitWidth);
 		}
 		if (isMusicMode && isOpen) return mediaLayout === "compact" ? 300 : 340;
@@ -3193,7 +3219,9 @@ function App() {
 			if (shelfItems.length === 0) return 130;
 			return shelfOverflowing ? 190 : 176;
 		}
-		if (bloomMode === "command-center") return isOpen ? 230 : 36;
+		// The brightness row (18px + 8px gap) is left out on desktops without it.
+		if (bloomMode === "command-center")
+			return isOpen ? (brightnessSupported === false ? 204 : 230) : 36;
 		if (bloomMode === "devices") {
 			return devicesPanelHeight;
 		}
@@ -4149,20 +4177,22 @@ function App() {
 												>
 													<MoonIcon />
 												</button>
-												<button
-													className={`cc-circular-btn ${batterySaverEnabled ? "active" : ""}`}
-													onClick={(e) => {
-														e.stopPropagation();
-														openBatterySaverSettings();
-													}}
-													title={t("notch.commandCenter.energySaver", {
-														state: batterySaverEnabled
-															? t("notch.commandCenter.on")
-															: t("notch.commandCenter.off")
-													})}
-												>
-													<BatterySaverIcon />
-												</button>
+												{hasBattery !== false && (
+													<button
+														className={`cc-circular-btn ${batterySaverEnabled ? "active" : ""}`}
+														onClick={(e) => {
+															e.stopPropagation();
+															openBatterySaverSettings();
+														}}
+														title={t("notch.commandCenter.energySaver", {
+															state: batterySaverEnabled
+																? t("notch.commandCenter.on")
+																: t("notch.commandCenter.off")
+														})}
+													>
+														<BatterySaverIcon />
+													</button>
+												)}
 												<button
 													className="cc-circular-btn"
 													onClick={(e) => {
@@ -4253,7 +4283,8 @@ function App() {
 													</span>
 												</div>
 
-												{/* Brightness Slider */}
+												{/* Brightness Slider (hidden when no display takes brightness commands) */}
+												{brightnessSupported !== false && (
 												<div className="cc-classic-slider-row">
 													<div className="cc-classic-slider-label">
 														<button
@@ -4296,6 +4327,7 @@ function App() {
 													</div>
 													<span className="cc-classic-percentage">{currentBrightness}%</span>
 												</div>
+												)}
 											</div>
 										</motion.div>
 									)}
